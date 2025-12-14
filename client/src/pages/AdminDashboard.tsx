@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { AdminSidebar } from '@/components/AdminSidebar';
-import { Trophy, Users, Gamepad2, TrendingUp } from 'lucide-react';
+import { Trophy, Users, Gamepad2, TrendingUp, Activity } from 'lucide-react';
 import { getTournaments } from '@/api/tournaments';
 import { getMatches } from '@/api/matches';
 import { useToast } from '@/hooks/useToast';
