@@ -35,9 +35,10 @@ export function BowlingCard({ bowlers }: BowlingCardProps) {
             <div className="flex items-center justify-between mb-3">
               <div>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Current Bowler</p>
-                <p className="text-lg font-bold">
-                  {currentBowler.name} <Badge variant="outline">#{currentBowler.jerseyNumber}</Badge>
-                </p>
+                <div className="text-lg font-bold flex items-center gap-2">
+                  <span>{currentBowler.name}</span>
+                  <Badge variant="outline">#{currentBowler.jerseyNumber}</Badge>
+                </div>
               </div>
               <Badge className="bg-red-500">Active</Badge>
             </div>
@@ -75,9 +76,10 @@ export function BowlingCard({ bowlers }: BowlingCardProps) {
               .map((bowler) => (
                 <div key={bowler._id} className="bg-white dark:bg-slate-800 rounded-lg p-3">
                   <div className="flex items-center justify-between mb-2">
-                    <p className="font-semibold">
-                      {bowler.name} <Badge variant="outline">#{bowler.jerseyNumber}</Badge>
-                    </p>
+                    <div className="font-semibold flex items-center gap-2">
+                      <span>{bowler.name}</span>
+                      <Badge variant="outline">#{bowler.jerseyNumber}</Badge>
+                    </div>
                   </div>
                   <div className="grid grid-cols-4 gap-2 text-center text-sm">
                     <div>

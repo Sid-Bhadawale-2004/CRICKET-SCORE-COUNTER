@@ -36,9 +36,10 @@ export function BattingCard({ batsmen }: BattingCardProps) {
             <div className="flex items-center justify-between mb-3">
               <div>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Striker</p>
-                <p className="text-lg font-bold">
-                  {striker.name} <Badge variant="outline">#{striker.jerseyNumber}</Badge>
-                </p>
+                <div className="text-lg font-bold flex items-center gap-2">
+                  <span>{striker.name}</span>
+                  <Badge variant="outline">#{striker.jerseyNumber}</Badge>
+                </div>
               </div>
               <Badge className="bg-emerald-500">Active</Badge>
             </div>
@@ -78,9 +79,10 @@ export function BattingCard({ batsmen }: BattingCardProps) {
             <div className="flex items-center justify-between mb-3">
               <div>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Non-Striker</p>
-                <p className="text-lg font-bold">
-                  {nonStriker.name} <Badge variant="outline">#{nonStriker.jerseyNumber}</Badge>
-                </p>
+                <div className="text-lg font-bold flex items-center gap-2">
+                  <span>{nonStriker.name}</span>
+                  <Badge variant="outline">#{nonStriker.jerseyNumber}</Badge>
+                </div>
               </div>
             </div>
             <div className="grid grid-cols-4 gap-2 text-center">
