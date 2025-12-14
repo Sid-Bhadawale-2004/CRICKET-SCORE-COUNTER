@@ -25,22 +25,23 @@ export function ScoreButtons({ onScore, onWicket, disabled = false }: ScoreButto
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Regular Runs */}
       <div>
-        <h3 className="text-sm font-semibold mb-3 text-slate-700 dark:text-slate-300">
+        <h3 className="text-base font-bold mb-4 text-slate-800 dark:text-slate-100 uppercase tracking-wide">
           Runs
         </h3>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
           {scoreButtons.map((btn) => (
             <Button
               key={btn.label}
               onClick={() => onScore(btn.runs)}
               disabled={disabled}
               className={cn(
-                'h-12 text-lg font-bold transition-all',
-                'bg-gradient-to-br from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700',
-                'text-white shadow-lg hover:shadow-xl'
+                'h-16 text-2xl font-bold transition-all duration-300 transform hover:scale-110',
+                'bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700',
+                'text-white shadow-lg hover:shadow-2xl rounded-xl',
+                'active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed'
               )}
             >
               {btn.label}
@@ -51,19 +52,20 @@ export function ScoreButtons({ onScore, onWicket, disabled = false }: ScoreButto
 
       {/* Extras */}
       <div>
-        <h3 className="text-sm font-semibold mb-3 text-slate-700 dark:text-slate-300">
+        <h3 className="text-base font-bold mb-4 text-slate-800 dark:text-slate-100 uppercase tracking-wide">
           Extras
         </h3>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {extraButtons.map((btn) => (
             <Button
               key={btn.extras}
               onClick={() => onScore(1, btn.extras)}
               disabled={disabled}
               className={cn(
-                'h-12 text-sm font-bold transition-all',
-                'bg-gradient-to-br from-amber-400 to-amber-600 hover:from-amber-500 hover:to-amber-700',
-                'text-white shadow-lg hover:shadow-xl'
+                'h-14 text-base font-bold transition-all duration-300 transform hover:scale-105',
+                'bg-gradient-to-br from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600',
+                'text-white shadow-lg hover:shadow-2xl rounded-xl',
+                'active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed'
               )}
             >
               {btn.label}
@@ -74,13 +76,17 @@ export function ScoreButtons({ onScore, onWicket, disabled = false }: ScoreButto
 
       {/* Wicket */}
       <div>
+        <h3 className="text-base font-bold mb-4 text-slate-800 dark:text-slate-100 uppercase tracking-wide">
+          Wicket
+        </h3>
         <Button
           onClick={onWicket}
           disabled={disabled}
           className={cn(
-            'w-full h-12 text-lg font-bold transition-all',
-            'bg-gradient-to-br from-red-500 to-red-700 hover:from-red-600 hover:to-red-800',
-            'text-white shadow-lg hover:shadow-xl'
+            'w-full h-16 text-xl font-bold transition-all duration-300 transform hover:scale-105',
+            'bg-gradient-to-br from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700',
+            'text-white shadow-lg hover:shadow-2xl rounded-xl',
+            'active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed'
           )}
         >
           🏏 Wicket

@@ -13,7 +13,7 @@ import { ScoreboardTable } from '@/components/ScoreboardTable';
 import { getMatchById, startMatch } from '@/api/matches';
 import { updateBall, undoBall, endInnings, endMatch } from '@/api/scores';
 import { useToast } from '@/hooks/useToast';
-import { ArrowLeft, RotateCcw } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Activity } from 'lucide-react';
 
 interface Batsman {
   _id: string;
@@ -333,10 +333,13 @@ export function ScoreCounter() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+      <div className="flex min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 dark:from-slate-900 dark:to-slate-800">
         <AdminSidebar />
         <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8">
-          <p className="text-slate-600 dark:text-slate-400">Loading match...</p>
+          <div className="text-center py-16">
+            <div className="inline-block animate-spin rounded-full h-16 w-16 border-b-4 border-emerald-600 mb-6"></div>
+            <p className="text-slate-600 dark:text-slate-400 text-xl font-medium">Loading match data...</p>
+          </div>
         </main>
       </div>
     );
@@ -344,10 +347,12 @@ export function ScoreCounter() {
 
   if (!match) {
     return (
-      <div className="flex min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+      <div className="flex min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 dark:from-slate-900 dark:to-slate-800">
         <AdminSidebar />
         <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8">
-          <p className="text-slate-600 dark:text-slate-400">Match not found</p>
+          <div className="text-center py-16">
+            <p className="text-slate-600 dark:text-slate-400 text-xl font-medium">Match not found</p>
+          </div>
         </main>
       </div>
     );
@@ -356,7 +361,7 @@ export function ScoreCounter() {
   const currentInnings = match.innings[match.currentInnings - 1];
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+    <div className="flex min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 dark:from-slate-900 dark:to-slate-800">
       <AdminSidebar />
 
       <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8">
@@ -367,18 +372,22 @@ export function ScoreCounter() {
               variant="ghost"
               size="icon"
               onClick={() => navigate('/admin/matches')}
+              className="hover:bg-emerald-100 dark:hover:bg-slate-800"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-6 h-6" />
             </Button>
             <div className="flex-1">
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent">
+              <h1 className="text-4xl font-bold text-gradient-danger mb-2">
                 Live Score Counter
               </h1>
-              <p className="text-slate-600 dark:text-slate-400">
+              <p className="text-slate-700 dark:text-slate-300 text-xl font-semibold">
                 {match.teamA.code} vs {match.teamB.code}
               </p>
             </div>
-            <Badge className="bg-red-500 animate-pulse text-lg px-4 py-2">LIVE</Badge>
+            <Badge className="bg-red-500 animate-pulse text-lg px-6 py-3 font-bold shadow-lg">
+              <Activity className="w-5 h-5 mr-2 inline" />
+              LIVE
+            </Badge>
           </div>
 
           {/* Match Header */}
@@ -402,30 +411,32 @@ export function ScoreCounter() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
             {/* Score Buttons */}
             <div className="lg:col-span-1">
-              <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 sticky top-24">
-                <CardHeader>
-                  <CardTitle>Score Entry</CardTitle>
+              <Card className="glass-card sticky top-24">
+                <CardHeader className="border-b border-slate-200 dark:border-slate-700">
+                  <CardTitle className="text-2xl font-bold text-slate-800 dark:text-slate-100">
+                    Score Entry
+                  </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="pt-6">
                   <ScoreButtons
                     onScore={handleScore}
                     onWicket={() => setShowWicketModal(true)}
                     disabled={isUpdating}
                   />
-                  <div className="mt-6 space-y-2">
+                  <div className="mt-6 space-y-3">
                     <Button
                       onClick={handleUndo}
                       disabled={isUpdating}
                       variant="outline"
-                      className="w-full"
+                      className="w-full text-base font-semibold py-6 border-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
                     >
-                      <RotateCcw className="w-4 h-4 mr-2" />
+                      <RotateCcw className="w-5 h-5 mr-2" />
                       Undo Last Ball
                     </Button>
                     <Button
                       onClick={handleEndInnings}
                       disabled={isUpdating}
-                      className="w-full bg-gradient-to-r from-amber-500 to-amber-700 hover:from-amber-600 hover:to-amber-800"
+                      className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-base font-bold py-6 shadow-lg hover:shadow-xl transition-all"
                     >
                       End Innings
                     </Button>
@@ -433,7 +444,7 @@ export function ScoreCounter() {
                       <Button
                         onClick={handleEndMatch}
                         disabled={isUpdating}
-                        className="w-full bg-gradient-to-r from-green-500 to-green-700 hover:from-green-600 hover:to-green-800"
+                        className="w-full btn-gradient-success text-base py-6"
                       >
                         End Match
                       </Button>
@@ -463,41 +474,43 @@ export function ScoreCounter() {
 
           {/* Extras Summary */}
           {currentInnings && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Extras Summary</CardTitle>
+            <Card className="glass-card">
+              <CardHeader className="border-b border-slate-200 dark:border-slate-700">
+                <CardTitle className="text-2xl font-bold text-slate-800 dark:text-slate-100">
+                  Extras Summary
+                </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-6">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-4 text-center">
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mb-1">
+                  <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow">
+                    <p className="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
                       Wides
                     </p>
-                    <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                    <p className="text-4xl font-bold text-blue-600 dark:text-blue-400">
                       {currentInnings.extras.wides}
                     </p>
                   </div>
-                  <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-4 text-center">
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mb-1">
+                  <div className="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950 dark:to-orange-900 rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow">
+                    <p className="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
                       No-balls
                     </p>
-                    <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
+                    <p className="text-4xl font-bold text-orange-600 dark:text-orange-400">
                       {currentInnings.extras.noBalls}
                     </p>
                   </div>
-                  <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-4 text-center">
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mb-1">
+                  <div className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950 dark:to-purple-900 rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow">
+                    <p className="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
                       Byes
                     </p>
-                    <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">
+                    <p className="text-4xl font-bold text-purple-600 dark:text-purple-400">
                       {currentInnings.extras.byes}
                     </p>
                   </div>
-                  <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-4 text-center">
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mb-1">
+                  <div className="bg-gradient-to-br from-red-50 to-red-100 dark:from-red-950 dark:to-red-900 rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow">
+                    <p className="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
                       Leg-byes
                     </p>
-                    <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+                    <p className="text-4xl font-bold text-red-600 dark:text-red-400">
                       {currentInnings.extras.legByes}
                     </p>
                   </div>
