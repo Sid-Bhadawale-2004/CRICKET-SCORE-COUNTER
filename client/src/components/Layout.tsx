@@ -1,8 +1,17 @@
+import { useEffect } from "react"
+import { useNavigate } from "react-router-dom"
 import { Outlet } from "react-router-dom"
 import { Header } from "./Header"
 import { Footer } from "./Footer"
 
 export function Layout() {
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    // Redirect to admin dashboard
+    navigate("/admin")
+  }, [navigate])
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-secondary">
       <Header />
