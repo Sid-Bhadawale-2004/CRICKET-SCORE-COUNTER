@@ -10,14 +10,14 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
 
 interface Batsman {
-  _id: string;
+  player: string;
   name: string;
   jerseyNumber: number;
   runs: number;
   balls: number;
   fours: number;
   sixes: number;
-  dismissal?: string;
+  dismissal?: string | null;
 }
 
 interface ScoreboardTableProps {
@@ -25,7 +25,7 @@ interface ScoreboardTableProps {
   title?: string;
 }
 
-export function ScoreboardTable({ batsmen, title = 'Batting Scorecard' }: ScoreboardTableProps) {
+export function ScoreboardTable({ batsmen = [], title = 'Batting Scorecard' }: ScoreboardTableProps) {
   return (
     <Card>
       <CardHeader>
@@ -46,11 +46,11 @@ export function ScoreboardTable({ batsmen, title = 'Batting Scorecard' }: Scoreb
               </TableRow>
             </TableHeader>
             <TableBody>
-              {batsmen.map((batsman) => {
+              {(batsmen || []).map((batsman) => {
                 const strikeRate =
                   batsman.balls > 0 ? ((batsman.runs / batsman.balls) * 100).toFixed(2) : '0.00';
                 return (
-                  <TableRow key={batsman._id}>
+                  <TableRow key={batsman.player}>
                     <TableCell className="font-semibold">
                       {batsman.name}
                       <Badge variant="outline" className="ml-2">

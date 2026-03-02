@@ -3,11 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { AdminHeader } from '@/components/AdminHeader';
 import { AdminSidebar } from '@/components/AdminSidebar';
+import { getTeamById } from '@/api/teams';
 import { Trophy, Users, Gamepad2, TrendingUp, Activity } from 'lucide-react';
 import { getTournaments } from '@/api/tournaments';
-import { getMatches } from '@/api/matches';
+import { getMatches, getMatchById } from '@/api/matches';
 import { useToast } from '@/hooks/useToast';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { FullBattingScorecard } from '@/components/FullBattingScorecard';
+import { FullBowlingScorecard } from '@/components/FullBowlingScorecard';
 
 interface Tournament {
   _id: string;
@@ -20,10 +25,43 @@ interface Tournament {
 
 interface Match {
   _id: string;
-  teamA: { name: string; code: string };
-  teamB: { name: string; code: string };
+  teamA: { _id: string; name: string; code: string };
+  teamB: { _id: string; name: string; code: string };
   status: string;
   date: string;
+  oversPerInnings?: number;
+  innings?: Array<{
+    inningsNumber: number;
+    totalRuns: number;
+    wickets: number;
+    overs: number;
+    balls: number;
+    batsmen?: Array<{
+      player: string;
+      name: string;
+      jerseyNumber: number;
+      runs: number;
+      balls: number;
+      fours: number;
+      sixes: number;
+      isStriker?: boolean;
+      dismissal?: string | null;
+    }>;
+    bowlers?: Array<{
+      player: string;
+      name: string;
+      jerseyNumber: number;
+      overs: number;
+      balls?: number;
+      maidens: number;
+      runs: number;
+      wickets: number;
+      isCurrent?: boolean;
+    }>;
+  }>;
+  winner?: string;
+  winMargin?: number;
+  winType?: string;
 }
 
 export function AdminDashboard() {
@@ -32,6 +70,29 @@ export function AdminDashboard() {
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
   const [matches, setMatches] = useState<Match[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showScorecard, setShowScorecard] = useState(false);
+  const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
+  const [teamAPlayers, setTeamAPlayers] = useState<any[]>([]);
+  const [teamBPlayers, setTeamBPlayers] = useState<any[]>([]);
+
+  useEffect(() => {
+    const loadTeamPlayers = async () => {
+      if (!selectedMatch) return;
+      try {
+        if (selectedMatch.teamA?._id) {
+          const ta = await getTeamById(selectedMatch.teamA._id);
+          setTeamAPlayers(ta.team?.players || []);
+        }
+        if (selectedMatch.teamB?._id) {
+          const tb = await getTeamById(selectedMatch.teamB._id);
+          setTeamBPlayers(tb.team?.players || []);
+        }
+      } catch (e) {
+        console.error('Failed to load team players', e);
+      }
+    };
+    loadTeamPlayers();
+  }, [selectedMatch]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -65,20 +126,19 @@ export function AdminDashboard() {
     <div className="flex min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-slate-900 dark:to-slate-800">
       <AdminSidebar />
 
-      <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8">
-        <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="mb-10">
-            <h1 className="text-5xl font-bold text-gradient-primary mb-3">
-              Admin Dashboard
-            </h1>
-            <p className="text-slate-600 dark:text-slate-400 text-xl font-medium">
-              Manage tournaments, teams, and live matches
-            </p>
+      <div className="flex-1 md:ml-64 flex flex-col">
+        {/* Top Header Strip */}
+        <header className="sticky top-0 z-50 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-900 dark:via-indigo-900 dark:to-purple-900 shadow-lg border-b border-blue-700/50 dark:border-blue-700">
+          <div className="h-16 px-6 md:px-8 flex items-center justify-between">
+            <h1 className="text-2xl font-bold text-white">Cricket Score Counter</h1>
+            <AdminHeader />
           </div>
+        </header>
 
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+        <main className="flex-1 pt-6 pb-20 px-4 md:px-8">
+          <div className="max-w-7xl mx-auto">
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
             <Card className="glass-card bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 border-blue-200 dark:border-blue-800 hover:shadow-xl transition-all duration-300 hover:scale-105">
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
@@ -244,8 +304,152 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
           )}
+
+          {/* Completed Matches */}
+          {matches.filter((m) => m.status === 'completed').length > 0 && (
+            <Card className="glass-card mt-10">
+              <CardHeader className="border-b border-slate-200 dark:border-slate-700">
+                <CardTitle className="text-2xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                  <Trophy className="w-6 h-6" />
+                  Completed Matches
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <div className="space-y-4">
+                  {matches
+                    .filter((m) => m.status === 'completed')
+                    .map((match) => (
+                      <div
+                        key={match._id}
+                        className="flex items-center justify-between p-5 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-700 rounded-xl border-2 border-slate-300 dark:border-slate-600 hover:shadow-xl transition-all duration-300 cursor-pointer hover:scale-[1.02]"
+                      >
+                        <div className="flex-1">
+                          <p className="font-bold text-xl text-slate-800 dark:text-slate-100">
+                            {match.teamA.code} vs {match.teamB.code}
+                          </p>
+                          <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">
+                            {match.date}
+                          </p>
+                        </div>
+                        <Button
+                          onClick={async () => {
+                            try {
+                              const resp = await getMatchById(match._id);
+                              setSelectedMatch(resp.match);
+                              setShowScorecard(true);
+                            } catch (error) {
+                              console.error('Error loading match:', error);
+                              toast({
+                                title: 'Error',
+                                description: 'Failed to load match details',
+                                variant: 'destructive',
+                              });
+                            }
+                          }}
+                          className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white font-semibold"
+                        >
+                          View Scorecard
+                        </Button>
+                      </div>
+                    ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
-      </main>
+        </main>
+
+        {/* Scorecard Dialog */}
+        <Dialog open={showScorecard} onOpenChange={setShowScorecard}>
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-bold text-center">
+                {selectedMatch && `${selectedMatch.teamA.name} vs ${selectedMatch.teamB.name} - Final Scorecard`}
+              </DialogTitle>
+          </DialogHeader>
+          {selectedMatch && (
+            <div className="space-y-6">
+              {/* Winner Section */}
+              {selectedMatch.winner && (
+                <Card className="border-4 border-yellow-400 bg-gradient-to-r from-yellow-100 to-orange-100 dark:from-yellow-900 dark:to-orange-900">
+                  <CardContent className="pt-6 text-center">
+                    <p className="text-4xl mb-3">🏆</p>
+                    <p className="text-2xl font-bold text-yellow-900 dark:text-yellow-100 mb-2">
+                      {selectedMatch.winner === selectedMatch.teamA._id
+                        ? selectedMatch.teamA.name
+                        : selectedMatch.teamB.name}
+                    </p>
+                    <p className="text-lg font-semibold text-yellow-800 dark:text-yellow-200">
+                      {selectedMatch.winType === 'runs' && selectedMatch.winMargin
+                        ? `Won by ${selectedMatch.winMargin} run${selectedMatch.winMargin !== 1 ? 's' : ''}`
+                        : selectedMatch.winType === 'wickets' && selectedMatch.winMargin
+                          ? `Won by ${selectedMatch.winMargin} wicket${selectedMatch.winMargin !== 1 ? 's' : ''}`
+                          : 'Match Tied'}
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Detailed Scorecards */}
+              {selectedMatch.innings && selectedMatch.innings.length > 0 && (
+                <div className="space-y-6">
+                  {/* Innings 1 */}
+                  {selectedMatch.innings[0] && (
+                    <>
+                      {selectedMatch.innings[0].batsmen && selectedMatch.innings[0].batsmen.length > 0 && (
+                        <FullBattingScorecard
+                          batsmen={selectedMatch.innings[0].batsmen}
+                          title={`${selectedMatch.teamA.name} Batting`}
+                          teamName={selectedMatch.teamA.name}
+                          totalRuns={selectedMatch.innings[0].totalRuns}
+                          totalWickets={selectedMatch.innings[0].wickets}
+                        />
+                      )}
+                      {selectedMatch.innings[0].bowlers && selectedMatch.innings[0].bowlers.length > 0 && (
+                        <FullBowlingScorecard
+                          bowlers={selectedMatch.innings[0].bowlers}
+                          teamName={selectedMatch.teamB.name}
+                          title={`${selectedMatch.teamB.name} Bowling`}
+                          totalRuns={selectedMatch.innings[0].totalRuns}
+                          totalWickets={selectedMatch.innings[0].wickets}
+                          oversPerInnings={selectedMatch.oversPerInnings || 20}
+                        />
+                      )}
+                    </>
+                  )}
+
+                  {/* Innings 2 */}
+                  {selectedMatch.innings[1] && (
+                    <>
+                      {selectedMatch.innings[1].batsmen && selectedMatch.innings[1].batsmen.length > 0 && (
+                        <FullBattingScorecard
+                          batsmen={selectedMatch.innings[1].batsmen}
+                          fullTeamPlayers={teamBPlayers}
+                          title={`${selectedMatch.teamB.name} Batting`}
+                          teamName={selectedMatch.teamB.name}
+                          totalRuns={selectedMatch.innings[1].totalRuns}
+                          totalWickets={selectedMatch.innings[1].wickets}
+                        />
+                      )}
+                      {selectedMatch.innings[1].bowlers && selectedMatch.innings[1].bowlers.length > 0 && (
+                        <FullBowlingScorecard
+                          bowlers={selectedMatch.innings[1].bowlers}
+                          teamName={selectedMatch.teamA.name}
+                          title={`${selectedMatch.teamA.name} Bowling`}
+                          totalRuns={selectedMatch.innings[1].totalRuns}
+                          totalWickets={selectedMatch.innings[1].wickets}
+                          oversPerInnings={selectedMatch.oversPerInnings || 20}
+                        />
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+        </Dialog>
+      </div>
     </div>
   );
 }

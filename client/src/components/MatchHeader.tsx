@@ -69,7 +69,7 @@ export function MatchHeader({
             <div className="bg-white dark:bg-slate-800 rounded-lg p-3 text-center">
               <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Overs</p>
               <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                {overs}.{balls}
+                {overs}.{balls}/{oversPerInnings}
               </p>
             </div>
           </div>

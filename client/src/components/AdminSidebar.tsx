@@ -41,7 +41,7 @@ const navItems: NavItem[] = [
     icon: <Users className="w-5 h-5" />,
     path: '/admin/teams',
     children: [
-      { label: 'Add Team', icon: null, path: '/admin/teams/create' },
+      // { label: 'Add Team', icon: null, path: '/admin/teams/create' },
       { label: 'Manage Teams', icon: null, path: '/admin/teams' },
     ],
   },
@@ -50,7 +50,7 @@ const navItems: NavItem[] = [
     icon: <UserCheck className="w-5 h-5" />,
     path: '/admin/players',
     children: [
-      { label: 'Add Player', icon: null, path: '/admin/players/create' },
+      // { label: 'Add Player', icon: null, path: '/admin/players/create' },
       { label: 'Manage Players', icon: null, path: '/admin/players' },
     ],
   },
@@ -63,11 +63,11 @@ const navItems: NavItem[] = [
       { label: 'View Matches', icon: null, path: '/admin/matches' },
     ],
   },
-  {
-    label: 'Live Score',
-    icon: <BarChart3 className="w-5 h-5" />,
-    path: '/admin/score-counter',
-  },
+  // {
+  //   label: 'Live Score',
+  //   icon: <BarChart3 className="w-5 h-5" />,
+  //   path: '/admin/score-counter',
+  // },
 ];
 
 export function AdminSidebar() {

@@ -4,9 +4,19 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { AdminSidebar } from '@/components/AdminSidebar';
-import { getTeams } from '@/api/teams';
+import { AdminHeader } from '@/components/AdminHeader';
+import { getTeams, deleteTeam } from '@/api/teams';
 import { useToast } from '@/hooks/useToast';
-import { Plus, Users } from 'lucide-react';
+import { Plus, Users, Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 interface Team {
   _id: string;
@@ -21,6 +31,7 @@ export function TeamsList() {
   const { toast } = useToast();
   const [teams, setTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   useEffect(() => {
     const loadTeams = async () => {
@@ -46,9 +57,11 @@ export function TeamsList() {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-      <AdminSidebar />
-
-      <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8">
+      <aside className="hidden md:block w-64 fixed h-full border-r bg-card z-40 pt-16">
+        <AdminSidebar />
+      </aside>
+      <AdminHeader title="Teams" />
+      <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8 mt-4">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="mb-8 flex items-center justify-between">
@@ -61,11 +74,11 @@ export function TeamsList() {
               </p>
             </div>
             <Button
-              onClick={() => navigate('/admin/teams/create')}
+              onClick={() => navigate('/admin/teams/create-with-players')}
               className="bg-gradient-to-r from-emerald-500 to-emerald-700 hover:from-emerald-600 hover:to-emerald-800"
             >
               <Plus className="w-4 h-4 mr-2" />
-              Create Team
+              Create Team & Players
             </Button>
           </div>
 
@@ -120,11 +133,59 @@ export function TeamsList() {
                     >
                       View Team
                     </Button>
+                    <div className="flex justify-end">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setDeleteConfirmId(team._id)}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
+                      >
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Delete
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               ))}
             </div>
           )}
+          <AlertDialog open={!!deleteConfirmId} onOpenChange={() => setDeleteConfirmId(null)}>
+            <AlertDialogContent className="bg-white dark:bg-slate-900">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete Team</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will remove the team, its players, and any matches involving it. This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <div className="flex items-center gap-3">
+                <AlertDialogAction
+                  className="bg-red-600 hover:bg-red-700"
+                  onClick={async () => {
+                    if (!deleteConfirmId) return;
+                    try {
+                      const resp = await deleteTeam(deleteConfirmId);
+                      if (resp.success) {
+                        setTeams((prev) => prev.filter((t) => t._id !== deleteConfirmId));
+                        toast({ title: 'Deleted', description: 'Team deleted successfully' });
+                      }
+                    } catch (error) {
+                      console.error('Failed to delete team:', error);
+                      toast({
+                        title: 'Error',
+                        description: 'Failed to delete team',
+                        variant: 'destructive',
+                      });
+                    } finally {
+                      setDeleteConfirmId(null);
+                    }
+                  }}
+                >
+                  Delete
+                </AlertDialogAction>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+              </div>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </main>
     </div>

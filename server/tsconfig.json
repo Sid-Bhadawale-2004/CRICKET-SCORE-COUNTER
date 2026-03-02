@@ -17,7 +17,8 @@
     "sourceMap": true,
     "baseUrl": ".",
     "paths": {
-      "@shared/*": ["../shared/*"]
+      "@shared/*": ["../shared/*"],
+      "@shared": ["../shared/index.ts"]
     }
   },
   "include": [

@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { AdminSidebar } from '@/components/AdminSidebar';
+import { AdminHeader } from '@/components/AdminHeader';
 import { getTournamentById } from '@/api/tournaments';
 import { useToast } from '@/hooks/useToast';
 import { ArrowLeft, Plus } from 'lucide-react';
@@ -17,8 +18,8 @@ interface Team {
 
 interface Match {
   _id: string;
-  teamA: string;
-  teamB: string;
+  teamA: { _id: string; name: string; code: string };
+  teamB: { _id: string; name: string; code: string };
   status: string;
   date: string;
 }
@@ -66,8 +67,11 @@ export function TournamentDetail() {
   if (loading) {
     return (
       <div className="flex min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-        <AdminSidebar />
-        <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8">
+        <aside className="hidden md:block w-64 fixed h-full border-r bg-card z-40 pt-16">
+          <AdminSidebar />
+        </aside>
+        <AdminHeader title="Loading..." />
+        <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8 mt-4">
           <p className="text-slate-600 dark:text-slate-400">Loading tournament...</p>
         </main>
       </div>
@@ -77,8 +81,11 @@ export function TournamentDetail() {
   if (!tournament) {
     return (
       <div className="flex min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-        <AdminSidebar />
-        <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8">
+        <aside className="hidden md:block w-64 fixed h-full border-r bg-card z-40 pt-16">
+          <AdminSidebar />
+        </aside>
+        <AdminHeader title="Not Found" />
+        <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8 mt-4">
           <p className="text-slate-600 dark:text-slate-400">Tournament not found</p>
         </main>
       </div>
@@ -87,9 +94,11 @@ export function TournamentDetail() {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-      <AdminSidebar />
-
-      <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8">
+      <aside className="hidden md:block w-64 fixed h-full border-r bg-card z-40 pt-16">
+        <AdminSidebar />
+      </aside>
+      <AdminHeader title={tournament.name} />
+      <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8 mt-4">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="mb-8 flex items-center gap-4">
@@ -181,7 +190,10 @@ export function TournamentDetail() {
                     >
                       <div>
                         <p className="font-bold">
-                          {match.teamA} vs {match.teamB}
+                          {match.teamA.name} vs {match.teamB.name}
+                        </p>
+                        <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
+                          {match.teamA.code} vs {match.teamB.code}
                         </p>
                         <p className="text-sm text-slate-600 dark:text-slate-400">
                           {match.date}

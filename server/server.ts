@@ -3,6 +3,11 @@ import express from 'express';
 import { Request, Response } from 'express';
 import basicRoutes from './routes/index';
 import authRoutes from './routes/authRoutes';
+import tournamentRoutes from './routes/tournamentRoutes';
+import teamRoutes from './routes/teamRoutes';
+import playerRoutes from './routes/playerRoutes';
+import matchRoutes from './routes/matchRoutes';
+import scoreRoutes from './routes/scoreRoutes';
 import { connectDB } from './config/database';
 import cors from 'cors';
 
@@ -29,15 +34,24 @@ app.use(express.urlencoded({ extended: true }));
 // Database connection
 connectDB();
 
-app.on("error", (error: Error) => {
-  console.error(`Server error: ${error.message}`);
+// Global error handlers
+process.on('uncaughtException', (error: Error) => {
+  console.error(`Uncaught exception: ${error.message}`);
   console.error(error.stack);
+});
+process.on('unhandledRejection', (reason: unknown) => {
+  console.error('Unhandled promise rejection:', reason);
 });
 
 // Basic Routes
 app.use(basicRoutes);
 // Authentication Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/tournaments', tournamentRoutes);
+app.use('/api/teams', teamRoutes);
+app.use('/api/players', playerRoutes);
+app.use('/api/matches', matchRoutes);
+app.use('/api/scores', scoreRoutes);
 
 // If no routes handled the request, it's a 404
 app.use((req: Request, res: Response) => {
@@ -51,6 +65,18 @@ app.use((err: Error, req: Request, res: Response) => {
   res.status(500).send("There was an error serving your request.");
 });
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
+});
+
+server.on('error', (err: NodeJS.ErrnoException) => {
+  if (err.code === 'EADDRINUSE') {
+    const nextPort = Number(port) + 1;
+    console.error(`Port ${port} is in use. Retrying on port ${nextPort}...`);
+    app.listen(nextPort, () => {
+      console.log(`Server running at http://localhost:${nextPort}`);
+    });
+  } else {
+    throw err;
+  }
 });

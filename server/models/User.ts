@@ -75,9 +75,10 @@ const schema = new Schema<IUser>({
 });
 
 schema.set('toJSON', {
-  transform: (doc: Document, ret: Record<string, unknown>) => {
-    delete ret.password;
-    return ret;
+  transform: (doc: Document, ret: unknown) => {
+    const r = ret as { password?: string };
+    delete r.password;
+    return r;
   },
 });
 

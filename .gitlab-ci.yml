@@ -1,0 +1,56 @@
+image: node:20
+
+stages:
+  - install
+  - lint
+  - build
+  - pages
+
+cache:
+  key: npm-cache
+  paths:
+    - client/node_modules/
+    - server/node_modules/
+    - shared/node_modules/
+
+install:
+  stage: install
+  script:
+    - cd shared && npm install
+    - cd ../client && npm install
+    - cd ../server && npm install
+
+lint:
+  stage: lint
+  needs:
+    - install
+  script:
+    - npm run lint
+
+build:
+  stage: build
+  needs:
+    - install
+  script:
+    - cd shared && npm run build
+    - cd ../server && npm run build
+    - cd ../client && npm run build
+  artifacts:
+    paths:
+      - shared/dist
+      - server/dist
+      - client/dist
+
+pages:
+  stage: pages
+  needs:
+    - build
+  script:
+    - mkdir -p public
+    - cp -r client/dist/* public/
+  artifacts:
+    paths:
+      - public
+    expire_in: 7 days
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'

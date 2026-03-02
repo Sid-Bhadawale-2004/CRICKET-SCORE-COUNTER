@@ -1,7 +1,11 @@
 import axios, { AxiosRequestConfig, AxiosError, InternalAxiosRequestConfig } from 'axios';
 import JSONbig from 'json-bigint';
 
-const localApi = axios.create({
+// Use explicit baseURL from environment, fallback to same origin for production
+const baseURL = import.meta.env.VITE_API_BASE_URL || '';
+
+let localApi = axios.create({
+  baseURL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -14,11 +18,11 @@ const localApi = axios.create({
 let accessToken: string | null = null;
 
 // Check if the URL is for the refresh token endpoint to avoid infinite loops
-const isRefreshTokenEndpoint = (url: string): boolean => {
+function isRefreshTokenEndpoint(url: string): boolean {
   return url.includes("/api/auth/refresh");
-};
+}
 
-const setupInterceptors = (apiInstance: typeof axios) => {
+function setupInterceptors(apiInstance: typeof axios) {
   apiInstance.interceptors.request.use(
     (config: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
       if (!accessToken) {
@@ -85,30 +89,30 @@ const setupInterceptors = (apiInstance: typeof axios) => {
       return Promise.reject(error);
     }
   );
-};
+}
 
 setupInterceptors(localApi);
 
 
-const api = {
+let api = {
   request: (config: AxiosRequestConfig) => {
-    const apiInstance = localApi;
+    let apiInstance = localApi;
     return apiInstance(config);
   },
   get: (url: string, config?: AxiosRequestConfig) => {
-    const apiInstance = localApi;
+    let apiInstance = localApi;
     return apiInstance.get(url, config);
   },
   post: (url: string, data?: unknown, config?: AxiosRequestConfig) => {
-    const apiInstance = localApi;
+    let apiInstance = localApi;
     return apiInstance.post(url, data, config);
   },
   put: (url: string, data?: unknown, config?: AxiosRequestConfig) => {
-    const apiInstance = localApi;
+    let apiInstance = localApi;
     return apiInstance.put(url, data, config);
   },
   delete: (url: string, config?: AxiosRequestConfig) => {
-    const apiInstance = localApi;
+    let apiInstance = localApi;
     return apiInstance.delete(url, config);
   },
 };

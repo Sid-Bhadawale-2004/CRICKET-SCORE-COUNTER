@@ -23,6 +23,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { AdminSidebar } from '@/components/AdminSidebar';
+import { AdminHeader } from '@/components/AdminHeader';
 import { createTournament } from '@/api/tournaments';
 import { useToast } from '@/hooks/useToast';
 import { ArrowLeft } from 'lucide-react';
@@ -81,9 +82,11 @@ export function CreateTournament() {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-      <AdminSidebar />
-
-      <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8">
+      <aside className="hidden md:block w-64 fixed h-full border-r bg-card z-40 pt-16">
+        <AdminSidebar />
+      </aside>
+      <AdminHeader title="Create Tournament" />
+      <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8 mt-4">
         <div className="max-w-2xl mx-auto">
           {/* Header */}
           <div className="mb-8 flex items-center gap-4">

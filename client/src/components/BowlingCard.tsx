@@ -2,10 +2,11 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
 
 interface Bowler {
-  _id: string;
+  player: string;
   name: string;
   jerseyNumber: number;
   overs: number;
+  balls?: number; // Added to support X.Y over format
   maidens: number;
   runs: number;
   wickets: number;
@@ -21,6 +22,12 @@ export function BowlingCard({ bowlers }: BowlingCardProps) {
 
   const economy = (runs: number, overs: number) => {
     return overs > 0 ? (runs / overs).toFixed(2) : '0.00';
+  };
+
+  // Format overs as X.Y (e.g., 3.3 means 3 overs and 3 balls)
+  const formatOvers = (overs: number, balls?: number): string => {
+    const ballCount = balls ?? 0;
+    return `${overs}.${ballCount}`;
   };
 
   return (
@@ -45,7 +52,7 @@ export function BowlingCard({ bowlers }: BowlingCardProps) {
             <div className="grid grid-cols-4 gap-2 text-center">
               <div>
                 <p className="text-xs text-slate-600 dark:text-slate-400">Overs</p>
-                <p className="text-xl font-bold">{currentBowler.overs}</p>
+                <p className="text-xl font-bold">{formatOvers(currentBowler.overs, currentBowler.balls)}</p>
               </div>
               <div>
                 <p className="text-xs text-slate-600 dark:text-slate-400">Runs</p>
@@ -74,7 +81,7 @@ export function BowlingCard({ bowlers }: BowlingCardProps) {
             {bowlers
               .filter((b) => !b.isCurrent)
               .map((bowler) => (
-                <div key={bowler._id} className="bg-white dark:bg-slate-800 rounded-lg p-3">
+                <div key={bowler.player} className="bg-white dark:bg-slate-800 rounded-lg p-3">
                   <div className="flex items-center justify-between mb-2">
                     <div className="font-semibold flex items-center gap-2">
                       <span>{bowler.name}</span>
@@ -84,7 +91,7 @@ export function BowlingCard({ bowlers }: BowlingCardProps) {
                   <div className="grid grid-cols-4 gap-2 text-center text-sm">
                     <div>
                       <p className="text-xs text-slate-600 dark:text-slate-400">Overs</p>
-                      <p className="font-bold">{bowler.overs}</p>
+                      <p className="font-bold">{formatOvers(bowler.overs, bowler.balls)}</p>
                     </div>
                     <div>
                       <p className="text-xs text-slate-600 dark:text-slate-400">Runs</p>

@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 
 /**
  * Hashes the password using bcrypt algorithm
@@ -6,7 +6,7 @@ import bcrypt from 'bcrypt';
  * @returns Password hash
  */
 const generatePasswordHash = async (password: string): Promise<string> => {
-  const salt = await bcrypt.genSalt();
+  const salt = await bcrypt.genSalt(10);
   const hash = await bcrypt.hash(password, salt);
   return hash;
 };

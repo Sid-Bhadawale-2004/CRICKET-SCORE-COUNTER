@@ -18,7 +18,7 @@ import {
 import { Badge } from './ui/badge';
 
 interface Batsman {
-  _id: string;
+  player: string;
   name: string;
   jerseyNumber: number;
 }
@@ -26,7 +26,7 @@ interface Batsman {
 interface WicketModalProps {
   isOpen: boolean;
   batsmen: Batsman[];
-  onConfirm: (dismissedBatsman: string, dismissalMode: string) => void;
+  onConfirm: (dismissedBatsman: string, dismissalMode: string, preOutRuns?: number) => void;
   onCancel: () => void;
 }
 
@@ -49,12 +49,14 @@ export function WicketModal({
 }: WicketModalProps) {
   const [selectedBatsman, setSelectedBatsman] = useState<string>('');
   const [selectedMode, setSelectedMode] = useState<string>('');
+  const [preOutRuns, setPreOutRuns] = useState<number>(0);
 
   const handleConfirm = () => {
     if (selectedBatsman && selectedMode) {
-      onConfirm(selectedBatsman, selectedMode);
+      onConfirm(selectedBatsman, selectedMode, selectedMode === 'Run Out' ? preOutRuns || 0 : 0);
       setSelectedBatsman('');
       setSelectedMode('');
+      setPreOutRuns(0);
     }
   };
 
@@ -77,8 +79,8 @@ export function WicketModal({
                 <SelectValue placeholder="Select batsman" />
               </SelectTrigger>
               <SelectContent className="bg-white dark:bg-slate-800">
-                {batsmen.map((batsman) => (
-                  <SelectItem key={batsman._id} value={batsman._id}>
+                {batsmen.filter(b => !(b as unknown as { dismissal?: string | null }).dismissal).map((batsman) => (
+                  <SelectItem key={batsman.player} value={batsman.player}>
                     <div className="flex items-center gap-2">
                       <span>{batsman.name}</span>
                       <Badge variant="outline">#{batsman.jerseyNumber}</Badge>
@@ -107,6 +109,21 @@ export function WicketModal({
               </SelectContent>
             </Select>
           </div>
+          
+          {selectedMode === 'Run Out' && (
+            <div>
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 block">
+                Runs Completed Before Wicket
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={preOutRuns}
+                onChange={(e) => setPreOutRuns(Number(e.target.value) || 0)}
+                className="w-full rounded-md border bg-white dark:bg-slate-800 p-2"
+              />
+            </div>
+          )}
         </div>
 
         <DialogFooter>
@@ -115,7 +132,7 @@ export function WicketModal({
           </Button>
           <Button
             onClick={handleConfirm}
-            disabled={!selectedBatsman || !selectedMode}
+            disabled={!selectedBatsman || !selectedMode || (selectedMode === 'Run Out' && preOutRuns < 0)}
             className="bg-gradient-to-r from-red-500 to-red-700 hover:from-red-600 hover:to-red-800"
           >
             Confirm Wicket

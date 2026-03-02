@@ -14,6 +14,9 @@ const requireUser = (allowedRoles: string[] = ALL_ROLES) => {
 
     try {
       const decoded = jwt.verify(token, process.env.JWT_SECRET!) as jwt.JwtPayload;
+      if (typeof decoded.sub !== 'string') {
+        return res.status(403).json({ error: 'Invalid token subject' });
+      }
       const user = await UserService.get(decoded.sub);
       if (!user) {
         return res.status(401).json({ error: 'User not found' });
@@ -26,7 +29,7 @@ const requireUser = (allowedRoles: string[] = ALL_ROLES) => {
         }
       }
 
-      req.user = user;
+      req.user = user.toObject();
       next();
     } catch {
       return res.status(403).json({ error: 'Invalid or expired token' });

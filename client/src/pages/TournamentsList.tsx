@@ -4,9 +4,20 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { AdminSidebar } from '@/components/AdminSidebar';
-import { getTournaments } from '@/api/tournaments';
+import { AdminHeader } from '@/components/AdminHeader';
+import { getTournaments, deleteTournament } from '@/api/tournaments';
 import { useToast } from '@/hooks/useToast';
-import { Plus, Trophy } from 'lucide-react';
+import { Plus, Trophy, Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 interface Tournament {
   _id: string;
@@ -48,9 +59,11 @@ export function TournamentsList() {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-      <AdminSidebar />
-
-      <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8">
+      <aside className="hidden md:block w-64 fixed h-full border-r bg-card z-40 pt-16">
+        <AdminSidebar />
+      </aside>
+      <AdminHeader title="Tournaments" />
+      <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8 mt-4">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="mb-8 flex items-center justify-between">
@@ -143,15 +156,63 @@ export function TournamentsList() {
                         <p className="font-semibold">{tournament.matchesCount}</p>
                       </div>
                     </div>
-                    <Button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/admin/tournaments/${tournament._id}`);
-                      }}
-                      className="w-full bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800"
-                    >
-                      View Details
-                    </Button>
+                    <div className="grid grid-cols-2 gap-3">
+                      <Button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(`/admin/tournaments/${tournament._id}`);
+                        }}
+                        className="w-full bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800"
+                      >
+                        View Details
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            onClick={(e) => e.stopPropagation()}
+                            variant="destructive"
+                            className="w-full"
+                          >
+                            <Trash2 className="w-4 h-4 mr-2" />
+                            Delete
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Delete tournament?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This will remove the tournament and all associated teams and matches.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <div className="flex justify-end gap-2 mt-4">
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={async () => {
+                                try {
+                                  const resp = await deleteTournament(tournament._id);
+                                  if (resp.success) {
+                                    setTournaments((prev) => prev.filter((t) => t._id !== tournament._id));
+                                    toast({
+                                      title: 'Deleted',
+                                      description: 'Tournament deleted successfully',
+                                    });
+                                  }
+                                } catch (error) {
+                                  console.error('Failed to delete tournament:', error);
+                                  toast({
+                                    title: 'Error',
+                                    description: 'Failed to delete tournament',
+                                    variant: 'destructive',
+                                  });
+                                }
+                              }}
+                            >
+                              Delete
+                            </AlertDialogAction>
+                          </div>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
                   </CardContent>
                 </Card>
               ))}

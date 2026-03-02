@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
 
 interface Batsman {
-  _id: string;
+  player: string;
   name: string;
   jerseyNumber: number;
   runs: number;
@@ -10,6 +10,7 @@ interface Batsman {
   fours: number;
   sixes: number;
   isStriker: boolean;
+  dismissal?: string | null;
 }
 
 interface BattingCardProps {
@@ -18,7 +19,7 @@ interface BattingCardProps {
 
 export function BattingCard({ batsmen }: BattingCardProps) {
   const striker = batsmen.find((b) => b.isStriker);
-  const nonStriker = batsmen.find((b) => !b.isStriker);
+  const nonStriker = batsmen.find((b) => !b.isStriker && !b.dismissal);
 
   const strikeRate = (runs: number, balls: number) => {
     return balls > 0 ? ((runs / balls) * 100).toFixed(2) : '0.00';
@@ -30,7 +31,6 @@ export function BattingCard({ batsmen }: BattingCardProps) {
         <CardTitle className="text-lg">Batting</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Striker */}
         {striker && (
           <div className="bg-white dark:bg-slate-800 rounded-lg p-4 border-2 border-emerald-500">
             <div className="flex items-center justify-between mb-3">
@@ -73,7 +73,6 @@ export function BattingCard({ batsmen }: BattingCardProps) {
           </div>
         )}
 
-        {/* Non-Striker */}
         {nonStriker && (
           <div className="bg-white dark:bg-slate-800 rounded-lg p-4">
             <div className="flex items-center justify-between mb-3">

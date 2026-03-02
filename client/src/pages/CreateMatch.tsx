@@ -23,6 +23,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { AdminSidebar } from '@/components/AdminSidebar';
+import { AdminHeader } from '@/components/AdminHeader';
 import { createMatch } from '@/api/matches';
 import { getTournaments } from '@/api/tournaments';
 import { getTeams } from '@/api/teams';
@@ -35,6 +36,8 @@ const matchSchema = z.object({
   teamB: z.string().min(1, 'Please select team B'),
   date: z.string().min(1, 'Please select a date'),
   venue: z.string().min(3, 'Venue must be at least 3 characters'),
+  oversPerInnings: z.number().min(1, 'Overs must be at least 1'),
+  useCustomOvers: z.boolean().default(false),
 });
 
 type MatchFormData = z.infer<typeof matchSchema>;
@@ -67,24 +70,37 @@ export function CreateMatch() {
       teamB: '',
       date: '',
       venue: '',
+      oversPerInnings: 20,
+      useCustomOvers: false,
     },
   });
 
   useEffect(() => {
     const loadData = async () => {
       try {
-        const [tournamentsRes, teamsRes] = await Promise.all([
-          getTournaments(),
-          getTeams(),
-        ]);
+        const tournamentsRes = await getTournaments();
         setTournaments(tournamentsRes.tournaments);
-        setTeams(teamsRes.teams);
       } catch (error) {
-        console.error('Error loading data:', error);
+        console.error('Error loading tournaments:', error);
       }
     };
     loadData();
   }, []);
+
+  const fetchTeamsForTournament = async (tId: string) => {
+    try {
+      if (!tId) {
+        setTeams([]);
+        return;
+      }
+      const teamsRes = await getTeams(tId);
+      setTeams(teamsRes.teams);
+      form.setValue('teamA', '');
+      form.setValue('teamB', '');
+    } catch (error) {
+      console.error('Error loading teams:', error);
+    }
+  };
 
   const onSubmit = async (data: MatchFormData) => {
     try {
@@ -93,13 +109,16 @@ export function CreateMatch() {
       
       const tournament = tournaments.find((t) => t._id === data.tournament);
       
+      // Use custom overs if provided, otherwise use tournament default
+      const oversPerInnings = data.useCustomOvers ? data.oversPerInnings : (tournament?.oversPerInnings || 20);
+      
       const response = await createMatch({
         tournament: data.tournament,
         teamA: data.teamA,
         teamB: data.teamB,
         date: data.date,
         venue: data.venue,
-        oversPerInnings: tournament?.oversPerInnings || 20,
+        oversPerInnings,
       });
 
       if (response.success) {
@@ -123,11 +142,12 @@ export function CreateMatch() {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-      <AdminSidebar />
-
-      <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8">
+      <aside className="hidden md:block w-64 fixed h-full border-r bg-card z-40 pt-16">
+        <AdminSidebar />
+      </aside>
+      <AdminHeader title="Create Match" />
+      <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8 mt-4">
         <div className="max-w-2xl mx-auto">
-          {/* Header */}
           <div className="mb-8 flex items-center gap-4">
             <Button
               variant="ghost"
@@ -162,10 +182,11 @@ export function CreateMatch() {
                       <FormItem>
                         <FormLabel>Tournament</FormLabel>
                         <Select
-                          onValueChange={(value) => {
+                          onValueChange={async (value) => {
                             field.onChange(value);
                             const tournament = tournaments.find((t) => t._id === value);
                             setSelectedTournament(tournament || null);
+                            await fetchTeamsForTournament(value);
                           }}
                           defaultValue={field.value}
                         >
@@ -201,7 +222,9 @@ export function CreateMatch() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent className="bg-white dark:bg-slate-800">
-                            {teams.map((team) => (
+                            {Array.from(new Map(teams.map(t => [t.name, t])).values())
+                              .filter(t => t._id !== form.watch('teamB'))
+                              .map((team) => (
                               <SelectItem key={team._id} value={team._id}>
                                 {team.name} ({team.code})
                               </SelectItem>
@@ -227,7 +250,9 @@ export function CreateMatch() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent className="bg-white dark:bg-slate-800">
-                            {teams.map((team) => (
+                            {Array.from(new Map(teams.map(t => [t.name, t])).values())
+                              .filter(t => t._id !== form.watch('teamA'))
+                              .map((team) => (
                               <SelectItem key={team._id} value={team._id}>
                                 {team.name} ({team.code})
                               </SelectItem>
@@ -249,6 +274,7 @@ export function CreateMatch() {
                         <FormControl>
                           <Input
                             type="date"
+                            min={new Date().toISOString().split('T')[0]}
                             {...field}
                             className="bg-slate-50 dark:bg-slate-800"
                           />
@@ -257,8 +283,54 @@ export function CreateMatch() {
                       </FormItem>
                     )}
                   />
+                  {/* Custom Overs Toggle */}
+                  <FormField
+                    control={form.control}
+                    name="useCustomOvers"
+                    render={({ field }) => (
+                      <FormItem className="flex items-center justify-between">
+                        <FormLabel>Use Custom Overs</FormLabel>
+                        <FormControl>
+                          <input
+                            type="checkbox"
+                            checked={field.value}
+                            onChange={field.onChange}
+                            className="w-4 h-4 accent-purple-600"
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
 
-                  {/* Venue */}
+                  {/* Custom Overs Input */}
+                  {form.watch('useCustomOvers') && (
+                    <FormField
+                      control={form.control}
+                      name="oversPerInnings"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Overs per Innings</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              min="1"
+                              max="50"
+                              placeholder="e.g., 1 for T5, 2 for T10, 20 for ODI"
+                              {...field}
+                              onChange={(e) => field.onChange(Number(e.target.value))}
+                              className="bg-slate-50 dark:bg-slate-800"
+                            />
+                          </FormControl>
+                          <FormDescription>
+                            Enter number of overs (1-50). Examples: 1 = T5, 2 = T10, 5 = T20, 20 = ODI
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+
+                  {/* Submit Button */}
                   <FormField
                     control={form.control}
                     name="venue"

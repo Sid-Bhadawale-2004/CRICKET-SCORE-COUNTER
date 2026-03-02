@@ -12,7 +12,19 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { CreatePlayerForm } from "@/components/CreatePlayerForm";
 import { AdminSidebar } from '@/components/AdminSidebar';
+import { AdminHeader } from '@/components/AdminHeader';
+import { Input } from '@/components/ui/input';
+import { getTeams } from '@/api/teams';
 import { getPlayers, deletePlayer } from '@/api/players';
 import { useToast } from '@/hooks/useToast';
 import { Plus, UserCheck, Trash2 } from 'lucide-react';
@@ -31,14 +43,21 @@ export function PlayersList() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [teamCodes, setTeamCodes] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const loadPlayers = async () => {
       try {
         setLoading(true);
         console.log('Loading players...');
-        const response = await getPlayers();
-        setPlayers(response.players);
+        const [playersRes, teamsRes] = await Promise.all([getPlayers(), getTeams()]);
+        setPlayers(playersRes.players);
+        const codes: Record<string, string> = {};
+        for (const t of teamsRes.teams) {
+          codes[t._id] = t.code;
+        }
+        setTeamCodes(codes);
       } catch (error) {
         console.error('Error loading players:', error);
         toast({
@@ -92,12 +111,14 @@ export function PlayersList() {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-      <AdminSidebar />
-
-      <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8">
+      <aside className="hidden md:block w-64 fixed h-full border-r bg-card z-40 pt-16">
+        <AdminSidebar />
+      </aside>
+      <AdminHeader title="Players" />
+      <main className="flex-1 md:ml-64 pt-20 pb-20 px-4 md:px-8 mt-4">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="mb-8 flex items-center justify-between">
+          <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
                 Players
@@ -106,13 +127,35 @@ export function PlayersList() {
                 Manage all players across teams
               </p>
             </div>
-            <Button
-              onClick={() => navigate('/admin/players/create')}
-              className="bg-gradient-to-r from-purple-500 to-purple-700 hover:from-purple-600 hover:to-purple-800"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Create Player
-            </Button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button className="bg-gradient-to-r from-purple-500 to-purple-700 hover:from-purple-600 hover:to-purple-800">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add Player
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add New Player</DialogTitle>
+                  <DialogDescription>
+                    Create a new player and assign them to a team.
+                  </DialogDescription>
+                </DialogHeader>
+                <CreatePlayerForm onSuccess={() => {
+                    // Refresh list
+                     window.location.reload(); 
+                }} />
+              </DialogContent>
+            </Dialog>
+          </div>
+          
+          <div className="mb-6">
+            <Input
+              placeholder="Search by player name or team code"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="max-w-md"
+            />
           </div>
 
           {/* Players Table */}
@@ -149,12 +192,22 @@ export function PlayersList() {
                       </tr>
                     </thead>
                     <tbody>
-                      {players.map((player) => (
+                      {players
+                        .filter((p) => {
+                          const code = teamCodes[p.team] || '';
+                          const q = search.trim().toLowerCase();
+                          if (!q) return true;
+                          return p.name.toLowerCase().includes(q) || code.toLowerCase().includes(q);
+                        })
+                        .map((player) => (
                         <tr
                           key={player._id}
-                          className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                          className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                          onClick={() => navigate(`/admin/players/${player._id}`)}
                         >
-                          <td className="py-3 px-4 font-semibold">{player.name}</td>
+                          <td className="py-3 px-4 font-semibold">
+                            {player.name} {teamCodes[player.team] ? `(${teamCodes[player.team]})` : ''}
+                          </td>
                           <td className="py-3 px-4">
                             <Badge variant="outline">#{player.jerseyNumber}</Badge>
                           </td>

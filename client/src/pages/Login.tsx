@@ -71,7 +71,7 @@ export function Login() {
             title: "Success",
             description: "Logged in successfully",
           })
-          navigate("/")
+          navigate("/admin")
         } catch (err: Error) {
           console.error('Failed to exchange code:', err)
           toast({
@@ -96,7 +96,7 @@ export function Login() {
         title: "Success",
         description: "Logged in successfully",
       })
-      navigate("/")
+      navigate("/admin")
     } catch (error) {
       console.error("Login error:", error.message)
       toast({
@@ -129,7 +129,7 @@ export function Login() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/')
+      navigate('/admin')
     }
   }, [isAuthenticated, navigate])
 
